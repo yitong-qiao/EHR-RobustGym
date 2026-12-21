@@ -1,0 +1,194 @@
+source_release: MIMIC-IV 3.1
+source_table_count: 31
+target_schema: mimiciv31_star
+execution_environment:
+  engine: DuckDB
+  duckdb_version: 1.4.5
+source_documentation:
+  repository: MIT-LCP/mimic.mit.edu
+  module_path_template: docs/iv/modules/{module}/{table}.md
+adopted_protocol:
+  name: EHR-ChatQA MIMIC-IV Star renaming
+  citation: Lee et al., ICLR 2026, arXiv:2509.23415v2
+
+global_columns:
+  subject_id: patientid
+  hadm_id: admissionid
+  stay_id: icuadmissionid
+  caregiver_id: caregiverid
+  provider_id: providerid
+  pharmacy_id: pharmacyid
+  poe_id: providerorderid
+  poe_seq: providerordersequence
+  itemid: itemcode
+  warning: warningflag
+
+naming_extension_policy:
+  - Reuse the published EHR-ChatQA target identifier for every exact source-column overlap unless doing so would discard a MIMIC-IV 3.1 field or change its semantics.
+  - Name MIMIC-IV 3.1-only fields with descriptive lowercase identifiers and no underscores, matching the benchmark-facing style of the adopted protocol.
+  - Map shared identifier columns consistently across tables; allow context-specific names for generic measurement fields such as value and valueuom.
+  - Preserve every source column, source type, clinical value, and temporal precision unless a derived column is explicitly declared.
+
+tables:
+  patients:
+    target: demographics
+    provenance: adapted_from_ehr_chatqa
+    columns:
+      subject_id: patientid
+      gender: gender
+      anchor_age: anchorage
+      anchor_year: anchoryear
+      anchor_year_group: anchoryeargroup
+      dod: dateofdeath
+  admissions:
+    target: hospitaladmissions
+    provenance: adapted_from_ehr_chatqa
+    joins:
+      - {table: patients, alias: p, type: left, "on": s.subject_id = p.subject_id}
+    derived_columns:
+      age:
+        expression: CAST(p.anchor_age + year(s.admittime) - p.anchor_year AS INTEGER)
+        type: INTEGER
+        provenance: derived_for_ehr_chatqa_compatibility
+    columns:
+      subject_id: patientid
+      hadm_id: admissionid
+      admittime: admitdatetime
+      dischtime: dischargedatetime
+      deathtime: deathdatetime
+      admission_type: admissiontype
+      admit_provider_id: admitproviderid
+      admission_location: admitsource
+      discharge_location: dischargedestination
+      insurance: insurancetype
+      language: language
+      marital_status: maritalstatus
+      race: patientrace
+      edregtime: emergencyregistrationdatetime
+      edouttime: emergencydischargedatetime
+      hospital_expire_flag: hospitaldeathflag
+  d_icd_diagnoses:
+    target: diagnosiscodes
+    provenance: aligned_with_ehr_chatqa
+    columns: {icd_code: icdcode, icd_version: codeversion, long_title: description}
+  d_icd_procedures:
+    target: procedurecodes
+    provenance: aligned_with_ehr_chatqa
+    columns: {icd_code: icdcode, icd_version: codeversion, long_title: description}
+  d_labitems:
+    target: labtesttypes
+    provenance: adapted_from_ehr_chatqa
+    columns: {itemid: itemcode, label: itemname, fluid: specimenfluid, category: labcategory}
+  d_items:
+    target: clinicalitemtypes
+    provenance: adapted_from_ehr_chatqa
+    columns: {itemid: itemcode, label: itemname, abbreviation: abbreviation, linksto: itemtype, category: itemcategory, unitname: standardunit, param_type: parametertype, lownormalvalue: normallowerbound, highnormalvalue: normalupperbound}
+  diagnoses_icd:
+    target: admissiondiagnoses
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, seq_num: sequencenumber, icd_code: icdcode, icd_version: codeversion}
+    incompatibility: EHR-ChatQA lists charttime; MIMIC-IV 3.1 has no diagnosis timestamp and none is imputed.
+  procedures_icd:
+    target: admissionprocedures
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, seq_num: sequencenumber, chartdate: proceduredate, icd_code: icdcode, icd_version: codeversion}
+    incompatibility: EHR-ChatQA lists charttime; MIMIC-IV 3.1 provides date precision only.
+  labevents:
+    target: labresults
+    provenance: adapted_from_ehr_chatqa
+    columns: {labevent_id: recordid, subject_id: patientid, hadm_id: admissionid, specimen_id: specimenid, itemid: itemcode, order_provider_id: orderproviderid, charttime: resultdatetime, storetime: resultavailabledatetime, value: textresult, valuenum: resultvalue, valueuom: resultunit, ref_range_lower: referencelower, ref_range_upper: referenceupper, flag: abnormalflag, priority: resultpriority, comments: resultcomments}
+  prescriptions:
+    target: medicationorders
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, pharmacy_id: pharmacyid, poe_id: providerorderid, poe_seq: providerordersequence, order_provider_id: orderproviderid, starttime: startdatetime, stoptime: enddatetime, drug_type: medicationtype, drug: medicationname, formulary_drug_cd: formularycode, gsn: genericsequencenumber, ndc: nationaldrugcode, prod_strength: productstrength, form_rx: prescribedform, dose_val_rx: dosevalue, dose_unit_rx: doseunit, form_val_disp: dispensedformvalue, form_unit_disp: dispensedformunit, doses_per_24_hrs: dosesperday, route: administrationroute}
+  chartevents:
+    target: clinicalevents
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, charttime: recordeddatetime, storetime: documentationdatetime, itemid: itemcode, value: textvalue, valuenum: value, valueuom: unit, warning: warningflag}
+    incompatibility: text value is retained as textvalue so it is not overwritten by valuenum -> value.
+  inputevents:
+    target: intakerecords
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, starttime: startdatetime, endtime: enddatetime, storetime: documentationdatetime, itemid: itemcode, amount: administeredamount, amountuom: amountunit, rate: administeredrate, rateuom: rateunit, orderid: intakeorderid, linkorderid: linkedorderid, ordercategoryname: ordercategory, secondaryordercategoryname: secondaryordercategory, ordercomponenttypedescription: componenttype, ordercategorydescription: categorydescription, patientweight: recordedpatientweight, totalamount: totalvolume, totalamountuom: volumeunit, isopenbag: openbagflag, continueinnextdept: continuenextdepartmentflag, statusdescription: status, originalamount: sourceamount, originalrate: sourcerate}
+  outputevents:
+    target: outputrecords
+    provenance: adapted_from_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, charttime: recordeddatetime, storetime: documentationdatetime, itemid: itemcode, value: volume, valueuom: volumeunit}
+  microbiologyevents:
+    target: microbiologyresults
+    provenance: adapted_from_ehr_chatqa
+    columns: {microevent_id: recordid, subject_id: patientid, hadm_id: admissionid, micro_specimen_id: specimenid, order_provider_id: orderproviderid, chartdate: collecteddate, charttime: collecteddatetime, spec_itemid: specimenitemcode, spec_type_desc: specimentype, test_seq: testsequence, storedate: resultavailabledate, storetime: resultavailabledatetime, test_itemid: testitemcode, test_name: testname, org_itemid: organismitemcode, org_name: organismname, isolate_num: isolatenumber, quantity: growthquantity, ab_itemid: antibioticitemcode, ab_name: antibioticname, dilution_text: dilutiontext, dilution_comparison: dilutioncomparison, dilution_value: dilutionvalue, interpretation: susceptibilityinterpretation, comments: microbiologycomments}
+  icustays:
+    target: icuepisodes
+    provenance: aligned_with_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, first_careunit: initialcareunit, last_careunit: finalcareunit, intime: admitdatetime, outtime: dischargedatetime, los: lengthofstaydays}
+  transfers:
+    target: patienttransfers
+    provenance: aligned_with_ehr_chatqa
+    columns: {subject_id: patientid, hadm_id: admissionid, transfer_id: transferid, eventtype: transfertype, careunit: careunit, intime: transferindatetime, outtime: transferoutdatetime}
+
+  caregiver:
+    target: caregivers
+    provenance: project_extension
+    columns: {caregiver_id: caregiverid}
+  d_hcpcs:
+    target: billingprocedurecodes
+    provenance: project_extension
+    columns: {code: billingcode, category: billingcategory, long_description: longdescription, short_description: shortdescription}
+  datetimeevents:
+    target: clinicaldatetimeevents
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, charttime: recordeddatetime, storetime: documentationdatetime, itemid: itemcode, value: datetimevalue, valueuom: unit, warning: warningflag}
+  drgcodes:
+    target: diagnosisrelatedgroups
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, drg_type: groupingsystem, drg_code: groupcode, description: groupdescription, drg_severity: severity, drg_mortality: mortalityrisk}
+  emar:
+    target: medicationadministrations
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, emar_id: administrationid, emar_seq: administrationsequence, poe_id: providerorderid, pharmacy_id: pharmacyid, enter_provider_id: enteringproviderid, charttime: administrationdatetime, medication: medicationname, event_txt: administrationevent, scheduletime: scheduledadministrationdatetime, storetime: documentationdatetime}
+  emar_detail:
+    target: medicationadministrationdetails
+    provenance: project_extension
+    columns: {subject_id: patientid, emar_id: administrationid, emar_seq: administrationsequence, parent_field_ordinal: parentfieldordinal, administration_type: administrationtype, pharmacy_id: pharmacyid, barcode_type: barcodetype, reason_for_no_barcode: nobarcodereason, complete_dose_not_given: completedosenotgivenflag, dose_due: dosedue, dose_due_unit: dosedueunit, dose_given: dosegiven, dose_given_unit: dosegivenunit, will_remainder_of_dose_be_given: remainderdoseplannedflag, product_amount_given: productamountgiven, product_unit: productunit, product_code: productcode, product_description: productdescription, product_description_other: otherproductdescription, prior_infusion_rate: priorinfusionrate, infusion_rate: infusionrate, infusion_rate_adjustment: infusionrateadjustment, infusion_rate_adjustment_amount: infusionrateadjustmentamount, infusion_rate_unit: infusionrateunit, route: administrationroute, infusion_complete: infusioncompletionstatus, completion_interval: completioninterval, new_iv_bag_hung: newivbaghung, continued_infusion_in_other_location: continuedinfusionelsewhere, restart_interval: restartinterval, side: administrationside, site: administrationsite, non_formulary_visual_verification: nonformularyvisualverification}
+  hcpcsevents:
+    target: billingprocedureevents
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, chartdate: billingdate, hcpcs_cd: billingcode, seq_num: sequencenumber, short_description: shortdescription}
+  ingredientevents:
+    target: infusioningredients
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, starttime: startdatetime, endtime: enddatetime, storetime: documentationdatetime, itemid: itemcode, amount: administeredingredientamount, amountuom: amountunit, rate: administeredingredientrate, rateuom: rateunit, orderid: ingredientorderid, linkorderid: linkedorderid, statusdescription: status, originalamount: sourceamount, originalrate: sourcerate}
+  omr:
+    target: outpatientmeasurements
+    provenance: project_extension
+    columns: {subject_id: patientid, chartdate: measurementdate, seq_num: sequencenumber, result_name: measurementname, result_value: measurementvalue}
+  pharmacy:
+    target: pharmacyorderdetails
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, pharmacy_id: pharmacyid, poe_id: providerorderid, starttime: startdatetime, stoptime: enddatetime, medication: medicationname, proc_type: pharmacyordertype, status: orderstatus, entertime: entrydatetime, verifiedtime: verificationdatetime, route: administrationroute, frequency: dosingfrequency, disp_sched: dispensingschedule, infusion_type: infusiontype, sliding_scale: slidingscale, lockout_interval: lockoutinterval, basal_rate: basalrate, one_hr_max: onehourmaximumdose, doses_per_24_hrs: dosesperday, duration: orderduration, duration_interval: durationunit, expiration_value: expirationvalue, expiration_unit: expirationunit, expirationdate: expirationdatetime, dispensation: dispensationsource, fill_quantity: fillquantity}
+  poe:
+    target: providerorders
+    provenance: project_extension
+    columns: {poe_id: providerorderid, poe_seq: providerordersequence, subject_id: patientid, hadm_id: admissionid, ordertime: orderdatetime, order_type: ordertype, order_subtype: ordersubtype, transaction_type: transactiontype, discontinue_of_poe_id: discontinuedproviderorderid, discontinued_by_poe_id: discontinuingproviderorderid, order_provider_id: orderproviderid, order_status: orderstatus}
+  poe_detail:
+    target: providerorderdetails
+    provenance: project_extension
+    columns: {poe_id: providerorderid, poe_seq: providerordersequence, subject_id: patientid, field_name: fieldname, field_value: fieldvalue}
+  procedureevents:
+    target: clinicalprocedures
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, stay_id: icuadmissionid, caregiver_id: caregiverid, starttime: startdatetime, endtime: enddatetime, storetime: documentationdatetime, itemid: itemcode, value: procedureduration, valueuom: durationunit, location: procedurelocation, locationcategory: procedurelocationcategory, orderid: procedureorderid, linkorderid: linkedorderid, ordercategoryname: ordercategory, ordercategorydescription: categorydescription, patientweight: recordedpatientweight, isopenbag: openbagflag, continueinnextdept: continuenextdepartmentflag, statusdescription: status, originalamount: undocumentedoriginalamount, originalrate: undocumentedoriginalrate}
+  provider:
+    target: providers
+    provenance: project_extension
+    columns: {provider_id: providerid}
+  services:
+    target: hospitalservices
+    provenance: project_extension
+    columns: {subject_id: patientid, hadm_id: admissionid, transfertime: servicechangedatetime, prev_service: previousservice, curr_service: currentservice}
+
+omitted_upstream_tables:
+  cost:
+    upstream_target: costrecords
+    reason: Not present in the official MIMIC-IV 3.1 hosp or icu modules.

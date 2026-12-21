@@ -1,0 +1,1506 @@
+source_release: MIMIC-IV 3.1
+source_modules:
+  hosp: 22
+  icu: 9
+table_count: 31
+column_count: 342
+source_schema_authority: MIT-LCP mimic-code PostgreSQL create.sql
+duckdb_type_policy:
+  character_types: VARCHAR without length enforcement
+  timestamp_types: TIMESTAMP without precision coercion
+  double_precision: DOUBLE
+  real: FLOAT
+  integer_widths: preserved as SMALLINT, INTEGER, or BIGINT
+tables:
+  admissions:
+    module: hosp
+    source_file: hosp/admissions.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: admittime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: dischtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: deathtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: admission_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(40)
+      nullable: false
+    - name: admit_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: admission_location
+      type: VARCHAR
+      source_declared_type: VARCHAR(60)
+      nullable: true
+    - name: discharge_location
+      type: VARCHAR
+      source_declared_type: VARCHAR(60)
+      nullable: true
+    - name: insurance
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: language
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: marital_status
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: race
+      type: VARCHAR
+      source_declared_type: VARCHAR(80)
+      nullable: true
+    - name: edregtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: edouttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: hospital_expire_flag
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  d_hcpcs:
+    module: hosp
+    source_file: hosp/d_hcpcs.csv.gz
+    columns:
+    - name: code
+      type: VARCHAR
+      source_declared_type: CHAR(5)
+      nullable: false
+    - name: category
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: long_description
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+    - name: short_description
+      type: VARCHAR
+      source_declared_type: VARCHAR(180)
+      nullable: true
+  diagnoses_icd:
+    module: hosp
+    source_file: hosp/diagnoses_icd.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: seq_num
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: icd_code
+      type: VARCHAR
+      source_declared_type: CHAR(7)
+      nullable: true
+    - name: icd_version
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  d_icd_diagnoses:
+    module: hosp
+    source_file: hosp/d_icd_diagnoses.csv.gz
+    columns:
+    - name: icd_code
+      type: VARCHAR
+      source_declared_type: CHAR(7)
+      nullable: false
+    - name: icd_version
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: false
+    - name: long_title
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+  d_icd_procedures:
+    module: hosp
+    source_file: hosp/d_icd_procedures.csv.gz
+    columns:
+    - name: icd_code
+      type: VARCHAR
+      source_declared_type: CHAR(7)
+      nullable: false
+    - name: icd_version
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: false
+    - name: long_title
+      type: VARCHAR
+      source_declared_type: VARCHAR(222)
+      nullable: true
+  d_labitems:
+    module: hosp
+    source_file: hosp/d_labitems.csv.gz
+    columns:
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: label
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: fluid
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: category
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+  drgcodes:
+    module: hosp
+    source_file: hosp/drgcodes.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: drg_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(4)
+      nullable: true
+    - name: drg_code
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: false
+    - name: description
+      type: VARCHAR
+      source_declared_type: VARCHAR(195)
+      nullable: true
+    - name: drg_severity
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: drg_mortality
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  emar_detail:
+    module: hosp
+    source_file: hosp/emar_detail.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: emar_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: emar_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: parent_field_ordinal
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: administration_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: pharmacy_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: barcode_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(4)
+      nullable: true
+    - name: reason_for_no_barcode
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+    - name: complete_dose_not_given
+      type: VARCHAR
+      source_declared_type: VARCHAR(5)
+      nullable: true
+    - name: dose_due
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: dose_due_unit
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: dose_given
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: dose_given_unit
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: will_remainder_of_dose_be_given
+      type: VARCHAR
+      source_declared_type: VARCHAR(5)
+      nullable: true
+    - name: product_amount_given
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: product_unit
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: product_code
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: product_description
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: product_description_other
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: prior_infusion_rate
+      type: VARCHAR
+      source_declared_type: VARCHAR(40)
+      nullable: true
+    - name: infusion_rate
+      type: VARCHAR
+      source_declared_type: VARCHAR(40)
+      nullable: true
+    - name: infusion_rate_adjustment
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: infusion_rate_adjustment_amount
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: infusion_rate_unit
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: route
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: infusion_complete
+      type: VARCHAR
+      source_declared_type: VARCHAR(1)
+      nullable: true
+    - name: completion_interval
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: new_iv_bag_hung
+      type: VARCHAR
+      source_declared_type: VARCHAR(1)
+      nullable: true
+    - name: continued_infusion_in_other_location
+      type: VARCHAR
+      source_declared_type: VARCHAR(1)
+      nullable: true
+    - name: restart_interval
+      type: VARCHAR
+      source_declared_type: VARCHAR(2305)
+      nullable: true
+    - name: side
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: site
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: non_formulary_visual_verification
+      type: VARCHAR
+      source_declared_type: VARCHAR(1)
+      nullable: true
+  emar:
+    module: hosp
+    source_file: hosp/emar.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: emar_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: emar_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: pharmacy_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: enter_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: medication
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+    - name: event_txt
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: scheduletime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+  hcpcsevents:
+    module: hosp
+    source_file: hosp/hcpcsevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: chartdate
+      type: DATE
+      source_declared_type: DATE
+      nullable: true
+    - name: hcpcs_cd
+      type: VARCHAR
+      source_declared_type: CHAR(5)
+      nullable: false
+    - name: seq_num
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: short_description
+      type: VARCHAR
+      source_declared_type: VARCHAR(180)
+      nullable: true
+  labevents:
+    module: hosp
+    source_file: hosp/labevents.csv.gz
+    columns:
+    - name: labevent_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: specimen_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: order_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: true
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: true
+    - name: value
+      type: VARCHAR
+      source_declared_type: VARCHAR(200)
+      nullable: true
+    - name: valuenum
+      type: DOUBLE
+      source_declared_type: DOUBLE PRECISION
+      nullable: true
+    - name: valueuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: ref_range_lower
+      type: DOUBLE
+      source_declared_type: DOUBLE PRECISION
+      nullable: true
+    - name: ref_range_upper
+      type: DOUBLE
+      source_declared_type: DOUBLE PRECISION
+      nullable: true
+    - name: flag
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: priority
+      type: VARCHAR
+      source_declared_type: VARCHAR(7)
+      nullable: true
+    - name: comments
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+  microbiologyevents:
+    module: hosp
+    source_file: hosp/microbiologyevents.csv.gz
+    columns:
+    - name: microevent_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: micro_specimen_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: order_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: chartdate
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: false
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: true
+    - name: spec_itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: spec_type_desc
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: false
+    - name: test_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: storedate
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: true
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: true
+    - name: test_itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: test_name
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: org_itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: org_name
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: isolate_num
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: quantity
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: ab_itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: ab_name
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: dilution_text
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: dilution_comparison
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: dilution_value
+      type: DOUBLE
+      source_declared_type: DOUBLE PRECISION
+      nullable: true
+    - name: interpretation
+      type: VARCHAR
+      source_declared_type: VARCHAR(5)
+      nullable: true
+    - name: comments
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+  omr:
+    module: hosp
+    source_file: hosp/omr.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: chartdate
+      type: DATE
+      source_declared_type: DATE
+      nullable: false
+    - name: seq_num
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: result_name
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: false
+    - name: result_value
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: false
+  patients:
+    module: hosp
+    source_file: hosp/patients.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: gender
+      type: VARCHAR
+      source_declared_type: CHAR(1)
+      nullable: false
+    - name: anchor_age
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: anchor_year
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: false
+    - name: anchor_year_group
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: false
+    - name: dod
+      type: DATE
+      source_declared_type: DATE
+      nullable: true
+  pharmacy:
+    module: hosp
+    source_file: hosp/pharmacy.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: pharmacy_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: starttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: stoptime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: medication
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+    - name: proc_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: false
+    - name: status
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: entertime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: false
+    - name: verifiedtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: route
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: frequency
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: disp_sched
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: infusion_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(15)
+      nullable: true
+    - name: sliding_scale
+      type: VARCHAR
+      source_declared_type: VARCHAR(1)
+      nullable: true
+    - name: lockout_interval
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: basal_rate
+      type: FLOAT
+      source_declared_type: REAL
+      nullable: true
+    - name: one_hr_max
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: doses_per_24_hrs
+      type: FLOAT
+      source_declared_type: REAL
+      nullable: true
+    - name: duration
+      type: FLOAT
+      source_declared_type: REAL
+      nullable: true
+    - name: duration_interval
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: expiration_value
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: expiration_unit
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: expirationdate
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: dispensation
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: fill_quantity
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+  poe_detail:
+    module: hosp
+    source_file: hosp/poe_detail.csv.gz
+    columns:
+    - name: poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: poe_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: field_name
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: false
+    - name: field_value
+      type: VARCHAR
+      source_declared_type: TEXT
+      nullable: true
+  poe:
+    module: hosp
+    source_file: hosp/poe.csv.gz
+    columns:
+    - name: poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: poe_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: ordertime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(0)
+      nullable: false
+    - name: order_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: false
+    - name: order_subtype
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: transaction_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(15)
+      nullable: true
+    - name: discontinue_of_poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: discontinued_by_poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: order_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: order_status
+      type: VARCHAR
+      source_declared_type: VARCHAR(15)
+      nullable: true
+  prescriptions:
+    module: hosp
+    source_file: hosp/prescriptions.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: pharmacy_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: poe_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: poe_seq
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: order_provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: starttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: stoptime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: true
+    - name: drug_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: false
+    - name: drug
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: false
+    - name: formulary_drug_cd
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: gsn
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: ndc
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: prod_strength
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: form_rx
+      type: VARCHAR
+      source_declared_type: VARCHAR(25)
+      nullable: true
+    - name: dose_val_rx
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: dose_unit_rx
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: form_val_disp
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: form_unit_disp
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: doses_per_24_hrs
+      type: FLOAT
+      source_declared_type: REAL
+      nullable: true
+    - name: route
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+  procedures_icd:
+    module: hosp
+    source_file: hosp/procedures_icd.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: seq_num
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: chartdate
+      type: DATE
+      source_declared_type: DATE
+      nullable: false
+    - name: icd_code
+      type: VARCHAR
+      source_declared_type: VARCHAR(7)
+      nullable: true
+    - name: icd_version
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  provider:
+    module: hosp
+    source_file: hosp/provider.csv.gz
+    columns:
+    - name: provider_id
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: false
+  services:
+    module: hosp
+    source_file: hosp/services.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: transfertime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: prev_service
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: curr_service
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+  transfers:
+    module: hosp
+    source_file: hosp/transfers.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: transfer_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: eventtype
+      type: VARCHAR
+      source_declared_type: VARCHAR(10)
+      nullable: true
+    - name: careunit
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: intime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: outtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+  caregiver:
+    module: icu
+    source_file: icu/caregiver.csv.gz
+    columns:
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+  chartevents:
+    module: icu
+    source_file: icu/chartevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: value
+      type: VARCHAR
+      source_declared_type: VARCHAR(200)
+      nullable: true
+    - name: valuenum
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: valueuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: warning
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  datetimeevents:
+    module: icu
+    source_file: icu/datetimeevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: value
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: valueuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: warning
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+  d_items:
+    module: icu
+    source_file: icu/d_items.csv.gz
+    columns:
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: label
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: false
+    - name: abbreviation
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: false
+    - name: linksto
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: false
+    - name: category
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: false
+    - name: unitname
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: param_type
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: false
+    - name: lownormalvalue
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: highnormalvalue
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+  icustays:
+    module: icu
+    source_file: icu/icustays.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: first_careunit
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: last_careunit
+      type: VARCHAR
+      source_declared_type: VARCHAR(255)
+      nullable: true
+    - name: intime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: outtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: los
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+  ingredientevents:
+    module: icu
+    source_file: icu/ingredientevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: starttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: endtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: amount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: amountuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: rate
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: rateuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: orderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: linkorderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: statusdescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: originalamount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: originalrate
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+  inputevents:
+    module: icu
+    source_file: icu/inputevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: starttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: endtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: true
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: amount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: amountuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: rate
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: rateuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: orderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: linkorderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: ordercategoryname
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: secondaryordercategoryname
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: ordercomponenttypedescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: ordercategorydescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: patientweight
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: totalamount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: totalamountuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: isopenbag
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: continueinnextdept
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: statusdescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: originalamount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: originalrate
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+  outputevents:
+    module: icu
+    source_file: icu/outputevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: charttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP(3)
+      nullable: false
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: value
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: false
+    - name: valueuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+  procedureevents:
+    module: icu
+    source_file: icu/procedureevents.csv.gz
+    columns:
+    - name: subject_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: hadm_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: stay_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: caregiver_id
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: starttime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: endtime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: storetime
+      type: TIMESTAMP
+      source_declared_type: TIMESTAMP
+      nullable: false
+    - name: itemid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: false
+    - name: value
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: valueuom
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: location
+      type: VARCHAR
+      source_declared_type: VARCHAR(100)
+      nullable: true
+    - name: locationcategory
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: orderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: linkorderid
+      type: INTEGER
+      source_declared_type: INTEGER
+      nullable: true
+    - name: ordercategoryname
+      type: VARCHAR
+      source_declared_type: VARCHAR(50)
+      nullable: true
+    - name: ordercategorydescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(30)
+      nullable: true
+    - name: patientweight
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: isopenbag
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: continueinnextdept
+      type: SMALLINT
+      source_declared_type: SMALLINT
+      nullable: true
+    - name: statusdescription
+      type: VARCHAR
+      source_declared_type: VARCHAR(20)
+      nullable: true
+    - name: originalamount
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true
+    - name: originalrate
+      type: FLOAT
+      source_declared_type: FLOAT
+      nullable: true

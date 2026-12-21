@@ -1,0 +1,6 @@
+{"item_id":"test_000095","user_question":"What diagnosis was listed first in patient 13817905's second hospitalization?"}
+{"item_id":"test_000096","user_question":"What diagnosis was listed first in patient 13817905's third hospitalization?"}
+{"item_id":"test_000131","user_question":"During hospital admission 25874233 for patient 10680928, the first medication-administration record entry for heparin was marked as administered. What dose was recorded for that entry?"}
+{"item_id":"test_000132","user_question":"During hospital admission 25874233 for patient 10680928, the second medication-administration record entry for heparin was marked as administered. What dose was recorded for that entry?"}
+{"item_id":"test_001341","user_question":"Which reported tobramycin dilution was most common across hospital admissions where the unique earliest positive culture of a bile specimen grew Escherichia coli and the Escherichia coli–tobramycin result was interpreted as susceptible, counting each dilution once per admission?"}
+{"item_id":"test_001342","user_question":"Which reported tobramycin dilution was most common across hospital admissions where the unique earliest positive foot culture grew Escherichia coli and the Escherichia coli–tobramycin result was interpreted as susceptible, counting each dilution once per admission?"}

@@ -1,0 +1,46 @@
+# Shared EHR interaction, reward and actor settings are inherited unchanged.
+defaults:
+  - grpo
+  - _self_
+
+algorithm:
+  adv_estimator: gae
+  gamma: 1.0
+  lam: 1.0
+  use_kl_in_reward: false
+
+critic:
+  enable: true
+  strategy: fsdp
+  model:
+    path: ${oc.env:EHR_BASE_MODEL}
+    tokenizer_path: ${oc.env:EHR_BASE_MODEL}
+    override_config: ${actor_rollout_ref.model.override_config}
+    use_remove_padding: true
+    enable_gradient_checkpointing: true
+    fsdp_config:
+      param_offload: true
+      optimizer_offload: true
+  optim:
+    lr: 1.0e-5
+    lr_warmup_steps: 0
+  ppo_mini_batch_size: 4
+  ppo_micro_batch_size_per_gpu: 1
+  forward_micro_batch_size_per_gpu: 1
+  use_dynamic_bsz: true
+  ppo_max_token_len_per_gpu: 19456
+  forward_max_token_len_per_gpu: 19456
+  ulysses_sequence_parallel_size: 4
+  ppo_epochs: 1
+  cliprange_value: 0.5
+  checkpoint:
+    save_contents: [model, optimizer, extra]
+    load_contents: [model, optimizer, extra]
+
+trainer:
+  experiment_name: ${oc.env:EHR_MODEL_LABEL}_sft250_ppo
+  total_training_steps: 250
+  total_epochs: 1
+  save_freq: 100
+  val_before_train: false
+  critic_warmup: 0

@@ -1,0 +1,46 @@
+# Local credentials and configuration
+.env
+.env.*
+*.local.env
+credentials.*
+*.pem
+*.key
+
+# Controlled data, model weights, and generated outputs
+/push_modelscope/
+/modelscope/
+/data/*
+!/data/README.md
+/models/
+/checkpoints/
+/outputs/
+/logs/
+*.log
+*.jsonl
+!/examples/questions.jsonl
+!/examples/references.jsonl
+!/examples/metadata.jsonl
+*.parquet
+*.duckdb*
+*.sqlite*
+*.db
+*.pt
+*.pth
+*.safetensors
+*.pkl
+*.pickle
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Local environments, caches, and system metadata
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.cache/
+.DS_Store
+._*
+.idea/
+.vscode/
